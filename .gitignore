@@ -1,0 +1,11 @@
+*.exe
+*.dll
+*.log
+*.zip
+*.pdb
+*.user
+.env*
+runtime/
+translate-en_zh-1_9/
+__pycache__/
+.vs/
