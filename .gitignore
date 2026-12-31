@@ -9,3 +9,5 @@ runtime/
 translate-en_zh-1_9/
 __pycache__/
 .vs/
+translate-en_*/
+language-report.tsv

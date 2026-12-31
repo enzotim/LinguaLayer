@@ -11,7 +11,7 @@ using A=System.Windows.Automation.AutomationElement;
 using T=System.Windows.Automation.ControlType;
 using C=System.Windows.Automation.Condition;
 
-class Layer:Form {
+partial class Layer:Form {
  [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr v);
  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd,out Rect r);
@@ -33,7 +33,7 @@ class Layer:Form {
  static string dir=Application.StartupPath;
  static string local=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"LinguaLayer");
  static string signal=Path.Combine(local,"show");
- static Dictionary<string,string> systemWords=SettingsResources.Load(Normalize);
+ static Dictionary<string,string> systemWords;
  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out int pid);
  static bool SettingsWindow(IntPtr h,A root){
   int pid;GetWindowThreadProcessId(h,out pid);
@@ -52,31 +52,32 @@ class Layer:Form {
   if(m.Msg==0x84){m.Result=new IntPtr(-1);return;}
   base.WndProc(ref m);
  }
- void Toggle(){paused=!paused;Offline.Clear();epoch++;Hide();tray.ContextMenuStrip.Items[0].Text=paused?"恢复中文标注":"暂停中文标注";tray.Text=paused?"Lingua Layer · 已暂停":"Lingua Layer 0.3 · 英文旁显示中文";}
+ void Toggle(){paused=!paused;Offline.Clear();epoch++;Hide();RefreshMenu();}
  static void Demo(){Process.Start(exe,"demo");}
  Layer(){
-  foreach(string line in File.ReadAllLines(Path.Combine(dir,"words.txt"))){
-   int i=line.IndexOf('=');if(i>0)words[Normalize(line.Substring(0,i))]=line.Substring(i+1).Trim();
-  }
+  words=DictionaryFor(locale);systemWords=ResourcesFor(locale);
+  Offline.Select(Model(locale),Pack(Model(locale)));
   FormBorderStyle=FormBorderStyle.None;ShowInTaskbar=false;TopMost=true;
   BackColor=TransparencyKey=Color.Magenta;DoubleBuffered=true;
   registered=RegisterHotKey(Handle,1,0x4007,(uint)Keys.L);
-  var menu=new ContextMenuStrip();
-  menu.Items.Add("暂停中文标注",null,(s,e)=>Toggle());
-  Offline.enabled=Offline.Installed;
-  var machine=new ToolStripMenuItem("离线机翻 · 浏览器正文与软件按钮"){Checked=Offline.enabled,Enabled=Offline.enabled,CheckOnClick=true};
+  menu=new ContextMenuStrip();
+  menu.Items.Add("Pause",null,(s,e)=>Toggle());
+  menu.Items.Add("Language",null,(s,e)=>Choose());
+  machine=new ToolStripMenuItem("Offline"){CheckOnClick=true};
   machine.CheckedChanged+=(s,e)=>{Offline.enabled=machine.Checked;Offline.Clear();epoch++;Hide();};
   menu.Items.Add(machine);
-  menu.Opening+=(s,e)=>machine.Text=!Offline.Installed?"离线机翻未安装":Offline.failed?"离线机翻暂时不可用":"离线机翻 · 浏览器正文与软件按钮";
-  menu.Items.Add("本机设置词条  "+systemWords.Count).Enabled=false;
-  menu.Items.Add("打开英文示例",null,(s,e)=>Demo());
-  menu.Items.Add("打开词典目录",null,(s,e)=>Process.Start("explorer.exe","\""+dir+"\""));
-  menu.Items.Add("退出",null,(s,e)=>Application.Exit());
-  tray=new NotifyIcon{Icon=SystemIcons.Information,Text="Lingua Layer 0.3 · 英文旁显示中文",ContextMenuStrip=menu,Visible=true};
+  menu.Opening+=(s,e)=>RefreshMenu();
+  menu.Items.Add("").Enabled=false;
+  menu.Items.Add("Example",null,(s,e)=>Demo());
+  menu.Items.Add("Open folder",null,(s,e)=>Process.Start("explorer.exe","\""+dir+"\""));
+  menu.Items.Add("Exit",null,(s,e)=>Application.Exit());
+  tray=new NotifyIcon{Icon=SystemIcons.Information,Text=Caption(),ContextMenuStrip=menu,Visible=true};
+  RefreshMenu();
+  if(englishPicker || !File.Exists(Pref) || (words.Count+systemWords.Count==0 && !Offline.Installed))BeginInvoke((Action)Choose);
   tray.DoubleClick+=(s,e)=>Toggle();
   Application.ApplicationExit+=(s,e)=>tray.Dispose();
   var timer=new System.Windows.Forms.Timer{Interval=85};timer.Tick+=(s,e)=>Tick();timer.Start();
-  if(!registered)tray.ShowBalloonTip(4500,"快捷键被占用","请双击托盘图标暂停或恢复标注。",ToolTipIcon.Info);
+  if(!registered)tray.ShowBalloonTip(4500,"Shortcut unavailable","Double-click the tray icon to pause or resume.",ToolTipIcon.Info);
  }
  static List<TagInfo> Scan(IntPtr h,Dictionary<string,string> dict){
   var result=new List<TagInfo>();
@@ -107,8 +108,8 @@ class Layer:Form {
     if(combo || (settings && key=="Show more settings"))cn=null;
     bool plain=v.ControlType==T.Text||v.ControlType==T.Hyperlink;
     bool auto=false;
-    if(cn==null && !chat && !settings && !combo && !search && Offline.enabled &&
-       ((web && plain) || (name.Length<=80 && (v.ControlType==T.Button||v.ControlType==T.MenuItem||v.ControlType==T.CheckBox||v.ControlType==T.RadioButton)))){
+    if(cn==null && !chat && !combo && !search && Offline.enabled &&
+       (((web||settings) && plain) || (name.Length<=80 && (v.ControlType==T.Button||v.ControlType==T.MenuItem||v.ControlType==T.CheckBox||v.ControlType==T.RadioButton)))){
       cn=Offline.Lookup(name.Trim());auto=cn!=null;
     }
     var box=new Rectangle((int)b.Left,(int)b.Top,(int)b.Width,(int)b.Height);
@@ -127,8 +128,8 @@ class Layer:Form {
   return result;
  }
  void Tick(){
-  if(File.Exists(signal)){try{File.Delete(signal);if(paused)Toggle();tray.ShowBalloonTip(1800,"Lingua Layer 0.3","英文陪伴正在运行。右击托盘图标可调整。",ToolTipIcon.Info);}catch{}}
-  if(paused)return;
+  if(File.Exists(signal)){try{File.Delete(signal);if(paused)Toggle();tray.ShowBalloonTip(1800,"Lingua Layer 0.4","Right-click the tray icon to choose your language.",ToolTipIcon.Info);}catch{}}
+  if(paused||dialog)return;
   IntPtr h=GetForegroundWindow();Rect r;
   if(h==IntPtr.Zero||!GetWindowRect(h,out r)){Hide();return;}
   if(target!=h||!last.Equals(r)){
@@ -219,36 +220,49 @@ class Layer:Form {
   foreach(var x in output)x.box.Offset(-union.X,-union.Y);
   tags=output;Bounds=union;if(!Visible)Show();Invalidate();
  }
- Font LabelFont(){return new Font("Microsoft YaHei UI",9f,FontStyle.Regular);}
+ Font LabelFont(){return new Font(FontName(),9f,FontStyle.Regular);}
  protected override void OnPaint(PaintEventArgs e){
   using(var f=LabelFont())using(var brush=new SolidBrush(Color.FromArgb(211,246,237))){
    foreach(var t in tags){
     e.Graphics.FillRectangle(t.auto?Brushes.LightCyan:brush,t.box);
-    TextRenderer.DrawText(e.Graphics,t.text,f,t.box,Color.FromArgb(9,83,75),TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak|TextFormatFlags.NoPrefix);
+    TextRenderer.DrawText(e.Graphics,t.text,f,t.box,Color.FromArgb(9,83,75),TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|(Cultures[locale]!=null&&Cultures[locale].TextInfo.IsRightToLeft?TextFormatFlags.RightToLeft:0)|TextFormatFlags.WordBreak|TextFormatFlags.NoPrefix);
    }
   }
  }
  static void Example(){
-  var form=new Form{Text="Lingua Layer   /   英文示例",ClientSize=new Size(476,494),BackColor=Color.FromArgb(246,249,251),StartPosition=FormStartPosition.CenterScreen,MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedSingle,AutoScaleMode=AutoScaleMode.Dpi};
+  var form=new Form{Text="Lingua Layer   /   English demo",ClientSize=new Size(476,494),BackColor=Color.FromArgb(246,249,251),StartPosition=FormStartPosition.CenterScreen,MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedSingle,AutoScaleMode=AutoScaleMode.Dpi};
   form.AutoScaleDimensions=new SizeF(96,96);
   form.Controls.Add(new Label{Text="COMPANION     /     WINDOWS",Bounds=new Rectangle(26,20,420,25),Font=new Font("Segoe UI",10,FontStyle.Bold),ForeColor=Color.Teal});
-  var note=new Label{Text="点选英文可查看用法，关闭此窗口后标注仍在运行。",Bounds=new Rectangle(26,398,435,54),Font=new Font("Microsoft YaHei UI",10)};
+  var note=new Label{Text="Select a button for an example. Close this window to keep working.",Bounds=new Rectangle(26,398,435,54),Font=new Font(FontName(),10)};
   string[] labels={"System","Display","Sound","Storage","Personalization","Accessibility","Windows Update"};
-  string[] usage={"Check your system settings.   检查系统设置。","Adjust the display brightness.   调整屏幕亮度。","Turn off the sound.   关闭声音。","Free up storage space.   释放存储空间。","Open Personalization.   打开个性化设置。","Find Accessibility in Settings.   在设置里找到辅助功能。","Check for updates.   检查更新。"};
+  string[] usage={"Check your system settings.","Adjust the display brightness.","Turn off the sound.","Free up storage space.","Open Personalization.","Find Accessibility in Settings.","Check for updates."};
   for(int i=0;i<labels.Length;i++){
    int j=i;
    var b=new Button{Text=labels[i],Bounds=new Rectangle(26,52+48*i,215,42),Font=new Font("Segoe UI",12),TextAlign=ContentAlignment.MiddleLeft,BackColor=Color.White,FlatStyle=FlatStyle.Flat};
    b.FlatAppearance.BorderSize=0;b.Click+=(s,e)=>note.Text=usage[j];form.Controls.Add(b);
   }
   form.Controls.Add(note);
-  form.Controls.Add(new Label{Text="Ctrl + Alt + Shift + L   暂停 / 恢复      ·      右击托盘图标退出",Bounds=new Rectangle(26,455,440,30),Font=new Font("Microsoft YaHei UI",9),ForeColor=Color.Teal});
+  form.Controls.Add(new Label{Text="Ctrl + Alt + Shift + L   Pause / resume   ·   Right-click tray icon",Bounds=new Rectangle(26,455,440,30),Font=new Font(FontName(),9),ForeColor=Color.Teal});
   form.Shown+=(s,e)=>form.Activate();Application.Run(form);
  }
  [STAThread] static void Main(string[] args){
   try{SetProcessDpiAwarenessContext(new IntPtr(-4));}catch{}
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
-  Directory.CreateDirectory(local);
+  Directory.CreateDirectory(local);InitLanguages();
+  if(args.Length>0&&args[0]=="--languages"){
+   var rows=new List<string>();
+   foreach(string tag in Cultures.Keys){
+    string m=Model(tag);
+    rows.Add(tag+"|"+Title(tag)+"|"+m+"|"+DictionaryFor(tag).Count+"|"+Offline.Available(Pack(m)));
+   }
+   File.WriteAllLines(Path.Combine(dir,"language-report.tsv"),rows.ConvertAll(x=>x.Replace('|','\t')).ToArray());
+   return;
+  }
   if(args.Length>0&&args[0]=="--test"){
+   if(args.Length>1)locale=args[1];
+   if(!Cultures.ContainsKey(locale))Environment.Exit(3);
+   string code=Model(locale);Offline.Select(code,Pack(code));
+   if(DictionaryFor(locale).Count==0 && !Offline.Installed && ResourcesFor(locale).Count==0)Environment.Exit(4);
    if(Normalize("&Save...")!="Save" || !File.Exists(Path.Combine(dir,"words.txt")))Environment.Exit(1);
    if(Offline.Installed){
     for(int i=0;i<150;i++){
@@ -268,6 +282,3 @@ class Layer:Form {
   }
  }
 }
-
-
-

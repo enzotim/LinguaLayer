@@ -1,7 +1,9 @@
 import sys,base64,pathlib
 root=pathlib.Path(__file__).resolve().parent
 import sentencepiece as sp,ctranslate2 as ct
-d=root/'translate-en_zh-1_9'
+lang=sys.argv[1] if len(sys.argv)>1 else 'zh'
+versions=dict(pair.split(":") for pair in (root/"models.txt").read_text("ascii").split())
+d=root/("translate-en_"+lang+"-"+versions[lang])
 processor=sp.SentencePieceProcessor(model_file=str(d/'sentencepiece.model'))
 engine=ct.Translator(str(d/'model'),device='cpu',compute_type='int8',intra_threads=3)
 for line in sys.stdin:

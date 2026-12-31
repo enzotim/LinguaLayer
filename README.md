@@ -1,53 +1,75 @@
-# LinguaLayer · 英语陪伴
+# LinguaLayer 0.4 · Learn English while using Windows
 
-**把 Windows 换成英文后，还能顺手把事情办完。**
+Leave the English interface in place. See a hint in your language beside a button or a line of web text. Press **Ctrl + Alt + Shift + L** to hide hints and try the task unaided.
 
-Keep English visible. See Chinese hints beside Windows controls and web text while you work. Experimental Windows desktop app for Chinese-speaking English learners.
+| English | 日本語 | 한국어 | Español | العربية |
+| --- | --- | --- | --- | --- |
+| Settings | 設定 | 설정 | Configuración | الإعدادات |
+| Display | ディスプレイ | 디스플레이 | Pantalla | العرض |
+| Search | 検索 | 검색 | Buscar | بحث |
 
-第一次打开英文显示设置时，你可能只想尽快选好主屏幕。LinguaLayer 在原文旁放一个中文提示。下次再看到同一个按钮，你可以先试着读英文。
+## Try it on Windows 11 x64
 
-| 屏幕上的英文 | 旁边的提示 |
+1. [Download the source ZIP](https://github.com/enzotim/LinguaLayer/archive/refs/heads/main.zip) and extract all files to a writable folder. For upgrades, exit the old tray app and use a **fresh folder**. Start.cmd compiles only when the executable is missing.
+2. Double-click **Start.cmd**. The first run builds with the Windows .NET Framework 4.x C# compiler. Dictionary mode needs no Python or administrator rights.
+3. Search by native language name, English name or region code. Choose **Apply**. To change it later, right-click the information icon in the system tray → **Language**. The selection is saved in %LOCALAPPDATA%/LinguaLayer/target.txt. The app does not change Windows display language.
+4. Open **Example** from the tray, or try Settings → System → Display on English Windows. Double-click the tray icon to pause. Right-click → Exit to quit.
+
+## What works for my language?
+
+The picker lists non-English Windows cultures, additional locale tags and local dictionaries. Several regions may share one language. **A listed region does not guarantee translations.** The selection shows what is available before you apply it.
+
+| Source | Coverage |
 | --- | --- |
-| Make this my main display | 设为主显示器 |
-| Ease cursor movement between displays | 让指针更容易在屏幕间移动 |
-| Choose a topic that interests you. | 选择一个你感兴趣的话题。 |
+| Green · Dictionary | 380 unique Simplified Chinese entries and small 15-label starter lists for 49 other targets. Starter translations invite native-speaker review. |
+| Green · Windows | Matches English and target-language resources for Windows Settings when both are installed in a compatible format. Counts vary by OS build. Related regions may share a resource pack. Partial packs and Store-only resources may be unavailable. |
+| Blue · Optional local model | Translates eligible English controls and browser text. [49 model codes](models.txt) from the [Argos package index](https://github.com/argosopentech/argospm-index) include regional and script variants. Seven tested targets are zh, ja, ko, de, fr, es and ar. Other packages are experimental and may have incompatible tokenizers, formats or unavailable downloads. |
 
-## 快速试用
+If Apply is disabled, add a dictionary, use **Windows languages** to check for [compatible Windows resources](https://learn.microsoft.com/windows-hardware/manufacture/desktop/available-language-packs-for-windows?view=windows-11), or install a model if offered. Restart after changing Windows resources. Missing translations leave the original English visible. The tray uses English, Simplified Chinese, Japanese or Korean independently of the hint language.
 
-1. 在 Windows 11 x64 下载源码 ZIP，完整解压到可写目录。需要系统自带的 .NET Framework 4.x 编译器。双击 **Start.cmd**，首次运行会在本机编译。无需管理员权限。
-2. 右击托盘里的信息图标，选择「打开英文示例」。英文系统用户可以打开 Settings → System → Display。程序不修改系统语言。
-3. 按 **Ctrl + Alt + Shift + L** 隐藏中文，试试能否自己找到上一项设置。再按一次恢复。退出请用托盘菜单。
+## Optional sentence translation
 
-浅绿色提示来自词典。在兼容的 Windows 版本上，如果同时装有英文和简体中文资源，程序会在内存里匹配设置项。匹配失败时仍可使用 words.txt。可在该文件末尾按 英文=中文 逐行添加，保存为 UTF-8 后重启程序。
-
-## 可选的离线英译中
-
-准备 Windows x64 的 Python 3.14，在解压目录运行以下命令。安装时需联网从 PyPI 下载依赖，从 Argos 下载英译中模型并校验 SHA-256。安装后从托盘退出并重新打开应用。
+Install Python 3.14 x64 with the Windows py launcher. Choose **Install model** and confirm the download. When complete, choose Apply. You can also install from PowerShell in the app folder and restart the app. Example for three languages:
 
 ~~~powershell
-py -3.14 setup_offline.py
+py -3.14 setup_offline.py ja ko es
 ~~~
 
-用 Chrome 打开 reading.html，稍等片刻。浅蓝色提示是机器翻译，可能译错。空间不够时，把鼠标停在原文上试试。托盘菜单可关闭机翻。需要重新编译或自检时，可在 PowerShell 运行以下命令。退出码 0 表示基础检查通过，若检测到本地模型，还会翻译一个测试句。
+This creates a local runtime and downloads Python packages from PyPI and selected model data from Argos. The installer checks pinned SHA-256 hashes for the seven tested packages. Other packages have a printed digest only. It checks model loading before moving each new model into place. Use trusted packages only. Models can take hundreds of MB each. No model is bundled.
+
+Try reading.html in Chrome. Hover over a translated item for a moment when there is no space for a label. Dense layouts, custom-drawn controls, images, very long passages and quick scrolling can cause missing or misplaced hints. Automatic translations may be wrong.
+
+## Add your language
+
+Create a UTF-8 file such as **words.fr-FR.txt** in the application folder. Use one English=translation pair per line, then restart. Any non-English language or region with a matching tag can contribute a dictionary, including languages without a model. Examples:
+
+~~~text
+Settings=Paramètres
+Choose a topic that interests you.=Choisissez un sujet qui vous intéresse.
+~~~
+
+The region dictionary overrides the base language file (for example words.fr.txt) and starter entries. Simplified Chinese also reads words.txt. To review all local options, run the first two commands below. The last command tests one target. Exit code 0 means the basics passed, 2 indicates a model failure, 3 an unknown locale and 4 no available source.
 
 ~~~powershell
 .\build.ps1
-(Start-Process .\LinguaLayer.exe -ArgumentList '--test' -Wait -PassThru).ExitCode
+Start-Process .\LinguaLayer.exe -ArgumentList '--languages' -Wait
+(Start-Process .\LinguaLayer.exe -ArgumentList '--test ja-JP' -Wait -PassThru).ExitCode
 ~~~
 
-## 覆盖范围与隐私
+The language-report.tsv file is local. Please contribute corrected translations and reproducible layout issues without private screenshots.
 
-- 程序通过 Windows UI Automation 读取前台应用公开的控件名称和位置，显示可穿透的透明浮层。无需浏览器扩展。不会截屏或记录学习历史。翻译时不会把文字发送到在线服务。
-- 浏览器路径支持 Chrome、Edge、Firefox 和 Brave。其中 Chrome 已用本地英文测试页验证。其他软件以菜单、按钮等控件为主。微信桌面版仅对部分界面控件查词，尚未验证实际覆盖率。
-- 网页可能包含邮件和私人聊天。即使关闭机翻，词典仍需读取控件名称。敏感操作前请暂停或退出。暂停会清空翻译缓存，已经开始的本地处理可能仍会短暂运行。
-- 目前不支持图片 OCR、所有自绘界面、自动判断掌握程度或跨设备同步。密集布局、缩放和快速滚动可能引起遮挡、错位或漏标。
+## Privacy and scope
 
-## 参与测试
+Windows UI Automation reads accessible control names and screen positions in the foreground application. No screenshots, browser extension or online translation endpoint. Translation cache stays in memory. Web pages can include private mail or messages. Pause or exit before sensitive tasks. Pausing clears cached translations, though work already in progress may briefly continue.
 
-欢迎提交具体的漏标、错位或误译案例。请写明 Windows 版本、软件名称、缩放比例、原文和预期译文。不要上传含账号、姓名或聊天记录的截图。
+Chrome was tested on a local English page. Edge, Firefox and Brave share the browser path. Other apps mainly expose menu items and buttons. WeChat desktop is limited to dictionary lookup on selected controls and has not been verified. This prototype does not yet track vocabulary mastery or measure learning outcomes.
 
-我们特别想知道，一周后关闭标注，你还能否认出常用操作？这个学习效果还需要真实使用数据验证。
+## 中文使用说明
 
-## License and credits
+英文原文始终保留。完整解压后双击 **Start.cmd**，首次启动选择提示语言，以后右击托盘图标 → **Language / 提示语言** 即可切换。浅绿来自词典或 Windows 设置资源，浅蓝来自离线模型。想翻译新句子，可安装 64 位 Python 3.14 后在选择器里点「安装离线模型」。安装需要联网，日常翻译在本机进行。按 **Ctrl + Alt + Shift + L** 可暂停或恢复提示。
 
-LinguaLayer source is provided under the [MIT License](LICENSE). Windows language resources are read locally and are not redistributed. The optional translator uses [CTranslate2](https://github.com/OpenNMT/CTranslate2), [SentencePiece](https://github.com/google/sentencepiece) and the [Argos English–Chinese 1.9 package](https://argos-net.com/v1/translate-en_zh-1_9.argosmodel). The original OPUS-MT model by Jörg Tiedemann and Santhosh Thottingal (2020), *OPUS-MT — Building open translation services for the World*, is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party components retain their own licenses and are downloaded separately.
+地区列表不等于完整的翻译覆盖。未安装对应资源时可自行添加词典。欢迎母语使用者补充词条，并反馈关闭标注后能否独立完成相同操作。
+
+## Credits
+
+Source code is under the [MIT License](LICENSE). Windows language resources are read locally. Optional [CTranslate2](https://github.com/OpenNMT/CTranslate2), [SentencePiece](https://github.com/google/sentencepiece) and [Argos packages](https://github.com/argosopentech/argospm-index) retain their own licenses. See each downloaded model’s README and metadata for attribution. The original English–Chinese OPUS-MT model by Jörg Tiedemann and Santhosh Thottingal (2020), *OPUS-MT — Building open translation services for the World*, is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

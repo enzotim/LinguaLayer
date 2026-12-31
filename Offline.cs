@@ -14,7 +14,15 @@ static class Offline {
  static Process worker;
  static bool running;
  static readonly string python=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,@"runtime\Scripts\python.exe");
- public static bool Installed {get{return File.Exists(python)&&File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"translate-en_zh-1_9","model","model.bin"));}}
+ static string lang="",folder="",workerLang="";
+ public static bool Available(string pack){
+  var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,pack);
+  return pack!=""&&File.Exists(python)&&File.Exists(Path.Combine(path,"model","model.bin"))&&File.Exists(Path.Combine(path,"sentencepiece.model"));
+ }
+ public static bool Installed {get{return Available(folder);}}
+ public static void Select(string code,string pack){
+  lock(gate){Clear();lang=code;folder=pack;failed=false;enabled=Installed;}
+ }
  public static volatile bool enabled=true;
  public static volatile bool failed;
  static int epoch;
@@ -34,15 +42,19 @@ static class Offline {
  }
  static void Run(){
   while(true){
-   var batch=new List<string>();int version;
+   var batch=new List<string>();int version;string code;
    lock(gate){
     if(queue.Count==0){running=false;return;}
-    version=epoch;
+    version=epoch;code=lang;
     while(queue.Count>0&&batch.Count<8)batch.Add(queue.Dequeue());
    }
    try{
+    if(worker!=null && workerLang!=code){
+     worker.StandardInput.Close();worker.Dispose();worker=null;
+    }
     if(worker==null||worker.HasExited){
-     var psi=new ProcessStartInfo(python,"-I -u \""+Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"translate.py")+"\""){
+     workerLang=code;
+     var psi=new ProcessStartInfo(python,"-I -u \""+Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"translate.py")+"\" "+code){
       CreateNoWindow=true,UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true};
      worker=Process.Start(psi);
     }
@@ -57,15 +69,15 @@ static class Offline {
      for(int i=0;i<result.Length;i++){
       var cn=result[i]=="-"?"":Encoding.UTF8.GetString(Convert.FromBase64String(result[i]));
       cn=Regex.Replace(cn,@"\s+([。！？,，.])","$1");
-      cache[batch[i]]=cn.Length<=260&&Regex.IsMatch(cn,@"[\u3400-\u9fff]")?cn:null;
+      cache[batch[i]]=cn.Length<=260&&Regex.IsMatch(cn,@"\p{L}")&&!string.Equals(cn,batch[i],StringComparison.OrdinalIgnoreCase)?cn:null;
       pending.Remove(batch[i]);
      }
      failed=false;
     }
    }catch{
-    failed=true;
+    lock(gate){if(version==epoch){failed=true;Clear();}}
     try{if(worker!=null&&!worker.HasExited)worker.Kill();}catch{}
-    Clear();Thread.Sleep(4000);
+    worker=null;Thread.Sleep(1000);
    }
   }
  }

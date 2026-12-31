@@ -1,0 +1,50 @@
+﻿code|Settings|System|Display|Sound|Storage|Personalization|Accessibility|Windows Update|Search|Language|Save|Cancel|Close|Open|Help
+ja|設定|システム|ディスプレイ|サウンド|ストレージ|個人用設定|アクセシビリティ|Windows の更新|検索|言語|保存|キャンセル|閉じる|開く|ヘルプ
+ko|설정|시스템|디스플레이|소리|저장소|개인 설정|접근성|Windows 업데이트|검색|언어|저장|취소|닫기|열기|도움말
+zt|設定|系統|顯示器|音效|儲存空間|個人化|協助工具|Windows 更新|搜尋|語言|儲存|取消|關閉|開啟|說明
+fr|Paramètres|Système|Affichage|Son|Stockage|Personnalisation|Accessibilité|Mise à jour de Windows|Rechercher|Langue|Enregistrer|Annuler|Fermer|Ouvrir|Aide
+de|Einstellungen|System|Anzeige|Sound|Speicher|Personalisierung|Barrierefreiheit|Windows-Update|Suchen|Sprache|Speichern|Abbrechen|Schließen|Öffnen|Hilfe
+es|Configuración|Sistema|Pantalla|Sonido|Almacenamiento|Personalización|Accesibilidad|Actualización de Windows|Buscar|Idioma|Guardar|Cancelar|Cerrar|Abrir|Ayuda
+ar|الإعدادات|النظام|العرض|الصوت|التخزين|تخصيص|إمكانية الوصول|تحديث ويندوز|بحث|اللغة|حفظ|إلغاء|إغلاق|فتح|مساعدة
+ru|Параметры|Система|Дисплей|Звук|Память|Персонализация|Специальные возможности|Центр обновления Windows|Поиск|Язык|Сохранить|Отмена|Закрыть|Открыть|Справка
+it|Impostazioni|Sistema|Schermo|Audio|Archiviazione|Personalizzazione|Accessibilità|Aggiornamento di Windows|Cerca|Lingua|Salva|Annulla|Chiudi|Apri|Guida
+pt|Definições|Sistema|Ecrã|Som|Armazenamento|Personalização|Acessibilidade|Atualização do Windows|Pesquisar|Idioma|Guardar|Cancelar|Fechar|Abrir|Ajuda
+pb|Configurações|Sistema|Tela|Som|Armazenamento|Personalização|Acessibilidade|Atualização do Windows|Pesquisar|Idioma|Salvar|Cancelar|Fechar|Abrir|Ajuda
+vi|Cài đặt|Hệ thống|Màn hình|Âm thanh|Lưu trữ|Cá nhân hóa|Trợ năng|Cập nhật Windows|Tìm kiếm|Ngôn ngữ|Lưu|Hủy|Đóng|Mở|Trợ giúp
+th|การตั้งค่า|ระบบ|จอแสดงผล|เสียง|ที่เก็บข้อมูล|การตั้งค่าส่วนบุคคล|การช่วยสำหรับการเข้าถึง|อัปเดต Windows|ค้นหา|ภาษา|บันทึก|ยกเลิก|ปิด|เปิด|วิธีใช้
+hi|सेटिंग्स|सिस्टम|डिस्प्ले|ध्वनि|स्टोरेज|वैयक्तिकरण|पहुँच-योग्यता|Windows अपडेट|खोजें|भाषा|सहेजें|रद्द करें|बंद करें|खोलें|मदद
+tr|Ayarlar|Sistem|Ekran|Ses|Depolama|Kişiselleştirme|Erişilebilirlik|Windows güncelleştirmesi|Ara|Dil|Kaydet|İptal|Kapat|Aç|Yardım
+id|Pengaturan|Sistem|Tampilan|Suara|Penyimpanan|Personalisasi|Aksesibilitas|Pembaruan Windows|Cari|Bahasa|Simpan|Batal|Tutup|Buka|Bantuan
+nl|Instellingen|Systeem|Beeldscherm|Geluid|Opslag|Persoonlijke instellingen|Toegankelijkheid|Windows-update|Zoeken|Taal|Opslaan|Annuleren|Sluiten|Openen|Help
+pl|Ustawienia|System|Ekran|Dźwięk|Pamięć|Personalizacja|Ułatwienia dostępu|Aktualizacja systemu Windows|Szukaj|Język|Zapisz|Anuluj|Zamknij|Otwórz|Pomoc
+uk|Параметри|Система|Дисплей|Звук|Сховище|Персоналізація|Спеціальні можливості|Оновлення Windows|Пошук|Мова|Зберегти|Скасувати|Закрити|Відкрити|Довідка
+he|הגדרות|מערכת|תצוגה|צליל|אחסון|התאמה אישית|נגישות|עדכון Windows|חיפוש|שפה|שמירה|ביטול|סגירה|פתיחה|עזרה
+fa|تنظیمات|سیستم|نمایشگر|صدا|فضای ذخیره‌سازی|شخصی‌سازی|دسترس‌پذیری|به‌روزرسانی ویندوز|جستجو|زبان|ذخیره|لغو|بستن|باز کردن|راهنما
+sv|Inställningar|System|Bildskärm|Ljud|Lagring|Anpassning|Hjälpmedel|Windows-uppdatering|Sök|Språk|Spara|Avbryt|Stäng|Öppna|Hjälp
+da|Indstillinger|System|Skærm|Lyd|Lager|Personlig tilpasning|Tilgængelighed|Windows-opdatering|Søg|Sprog|Gem|Annuller|Luk|Åbn|Hjælp
+nb|Innstillinger|System|Skjerm|Lyd|Lagring|Personalisering|Tilgjengelighet|Windows-oppdatering|Søk|Språk|Lagre|Avbryt|Lukk|Åpne|Hjelp
+fi|Asetukset|Järjestelmä|Näyttö|Ääni|Tallennustila|Mukauttaminen|Helppokäyttötoiminnot|Windows-päivitys|Haku|Kieli|Tallenna|Peruuta|Sulje|Avaa|Ohje
+cs|Nastavení|Systém|Obrazovka|Zvuk|Úložiště|Přizpůsobení|Přístupnost|Aktualizace Windows|Hledat|Jazyk|Uložit|Zrušit|Zavřít|Otevřít|Nápověda
+el|Ρυθμίσεις|Σύστημα|Οθόνη|Ήχος|Χώρος αποθήκευσης|Εξατομίκευση|Προσβασιμότητα|Ενημέρωση Windows|Αναζήτηση|Γλώσσα|Αποθήκευση|Ακύρωση|Κλείσιμο|Άνοιγμα|Βοήθεια
+ro|Setări|Sistem|Afișaj|Sunet|Stocare|Personalizare|Accesibilitate|Actualizare Windows|Căutare|Limbă|Salvare|Anulare|Închidere|Deschidere|Ajutor
+hu|Beállítások|Rendszer|Kijelző|Hang|Tárterület|Személyre szabás|Akadálymentesség|Windows-frissítés|Keresés|Nyelv|Mentés|Mégse|Bezárás|Megnyitás|Súgó
+ms|Tetapan|Sistem|Paparan|Bunyi|Storan|Pemperibadian|Kebolehcapaian|Kemas kini Windows|Cari|Bahasa|Simpan|Batal|Tutup|Buka|Bantuan
+bn|সেটিংস|সিস্টেম|প্রদর্শন|শব্দ|স্টোরেজ|ব্যক্তিগতকরণ|অ্যাক্সেসযোগ্যতা|উইন্ডোজ আপডেট|খুঁজুন|ভাষা|সংরক্ষণ|বাতিল|বন্ধ করুন|খুলুন|সাহায্য
+bg|Настройки|Система|Дисплей|Звук|Място за съхранение|Персонализиране|Достъпност|Актуализация на Windows|Търсене|Език|Запиши|Отказ|Затвори|Отвори|Помощ
+sk|Nastavenia|Systém|Obrazovka|Zvuk|Úložisko|Prispôsobenie|Zjednodušenie ovládania|Aktualizácia Windows|Hľadať|Jazyk|Uložiť|Zrušiť|Zavrieť|Otvoriť|Pomocník
+sl|Nastavitve|Sistem|Zaslon|Zvok|Shramba|Prilagajanje|Dostopnost|Posodobitev sistema Windows|Iskanje|Jezik|Shrani|Prekliči|Zapri|Odpri|Pomoč
+hr|Postavke|Sustav|Zaslon|Zvuk|Pohrana|Personalizacija|Pristupačnost|Ažuriranje sustava Windows|Traži|Jezik|Spremi|Odustani|Zatvori|Otvori|Pomoć
+lt|Parametrai|Sistema|Ekranas|Garsas|Saugykla|Personalizavimas|Pritaikymas neįgaliesiems|Windows naujinimas|Ieškoti|Kalba|Įrašyti|Atšaukti|Uždaryti|Atidaryti|Žinynas
+lv|Iestatījumi|Sistēma|Displejs|Skaņa|Krātuve|Personalizēšana|Pieejamība|Windows atjauninājums|Meklēt|Valoda|Saglabāt|Atcelt|Aizvērt|Atvērt|Palīdzība
+et|Sätted|Süsteem|Ekraan|Heli|Salvestusruum|Isikupärastamine|Hõlbustus|Windowsi värskendus|Otsi|Keel|Salvesta|Loobu|Sule|Ava|Spikker
+ca|Configuració|Sistema|Pantalla|So|Emmagatzematge|Personalització|Accessibilitat|Actualització del Windows|Cerca|Llengua|Desa|Cancel·la|Tanca|Obre|Ajuda
+eu|Ezarpenak|Sistema|Pantaila|Soinua|Biltegiratzea|Pertsonalizazioa|Irisgarritasuna|Windows eguneratzea|Bilatu|Hizkuntza|Gorde|Utzi|Itxi|Ireki|Laguntza
+gl|Configuración|Sistema|Pantalla|Son|Almacenamento|Personalización|Accesibilidade|Actualización de Windows|Buscar|Idioma|Gardar|Cancelar|Pechar|Abrir|Axuda
+ga|Socruithe|Córas|Taispeáint|Fuaim|Stóras|Pearsantú|Inrochtaineacht|Nuashonrú Windows|Cuardaigh|Teanga|Sábháil|Cealaigh|Dún|Oscail|Cabhair
+sq|Cilësimet|Sistemi|Ekrani|Zëri|Hapësira ruajtëse|Personalizimi|Qasshmëria|Përditësimi i Windows|Kërko|Gjuha|Ruaj|Anulo|Mbyll|Hap|Ndihmë
+az|Parametrlər|Sistem|Ekran|Səs|Yaddaş|Fərdiləşdirmə|Əlçatanlıq|Windows yeniləməsi|Axtar|Dil|Saxla|Ləğv et|Bağla|Aç|Kömək
+eo|Agordoj|Sistemo|Ekrano|Sono|Konservejo|Personigo|Alirebleco|Ĝisdatigo de Windows|Serĉi|Lingvo|Konservi|Nuligi|Fermi|Malfermi|Helpo
+ky|Жөндөөлөр|Тутум|Экран|Үн|Сактагыч|Жекелештирүү|Атайын мүмкүнчүлүктөр|Windows жаңыртуусу|Издөө|Тил|Сактоо|Жокко чыгаруу|Жабуу|Ачуу|Жардам
+sw|Mipangilio|Mfumo|Skrini|Sauti|Hifadhi|Ubinafsishaji|Ufikivu|Sasisho la Windows|Tafuta|Lugha|Hifadhi|Ghairi|Funga|Fungua|Usaidizi
+tl|Mga setting|Sistema|Display|Tunog|Imbakan|Pag-personalize|Accessibility|Update ng Windows|Maghanap|Wika|I-save|Kanselahin|Isara|Buksan|Tulong
+ur|ترتیبات|نظام|ڈسپلے|آواز|ذخیرہ|ذاتی ترتیبات|رسائی|ونڈوز اپ ڈیٹ|تلاش|زبان|محفوظ کریں|منسوخ کریں|بند کریں|کھولیں|مدد

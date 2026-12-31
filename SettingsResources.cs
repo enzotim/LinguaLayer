@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -35,22 +35,22 @@ class SettingsResources {
   if(kind!=0 && kind!=3 && kind!=4)return null;
   return (kind==0?Encoding.Unicode:Encoding.UTF8).GetString(bytes,start+off,len).TrimEnd('\0').Trim();
  }
- public static Dictionary<string,string> Load(Func<string,string> normalize){
+ public static Dictionary<string,string> Load(Func<string,string> normalize,string tag){
   var result=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
   var conflicts=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   foreach(string id in new[]{"Windows.UI.SettingsAppThreshold","Windows.UI.SettingsHandlers-nt","Windows.UI.SettingsAdminFlowUIThreshold"}){
    try{
     string prefix=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"SystemResources",id,"pris",id+".");
     var en=new SettingsResources(prefix+"en-US.pri");
-    var zh=new SettingsResources(prefix+"zh-CN.pri");
-    if(en.values!=zh.values||en.count!=zh.count)continue;
+    var target=new SettingsResources(prefix+tag+".pri");
+    if(en.values!=target.values||en.count!=target.count)continue;
     // Require identical schema, key ranges and candidate indices in both languages.
     int schema=en.I32(20)+en.I32(en.I32(16)+2*32+24);
-    for(int k=schema;k<en.values;k++)en.Require(en.bytes[k]==zh.bytes[k]);
+    for(int k=schema;k<en.values;k++)en.Require(en.bytes[k]==target.bytes[k]);
     for(int i=0;i<en.count;i++){
-     var a=en.Read(i);var b=zh.Read(i);
+     var a=en.Read(i);var b=target.Read(i);
      if(a==null||b==null||a.Length<2||a.Length>320||b.Length>110||
-        !Regex.IsMatch(a,"[A-Za-z]")||!Regex.IsMatch(b,@"[\u4e00-\u9fff]")||
+        !Regex.IsMatch(a,"[A-Za-z]")||string.Equals(a,b,StringComparison.OrdinalIgnoreCase)||!Regex.IsMatch(b,@"\p{L}")||
         Regex.IsMatch(a+b,@"[\x00%{}<>�]|://"))continue;
      string key=normalize(a),old;
      if(result.TryGetValue(key,out old)&&old!=b)conflicts.Add(key);

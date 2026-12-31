@@ -1,0 +1,1 @@
+sq:1_9 ar:1_0 az:1_5 eu:1_9 bn:1_9 bg:1_9 ca:1_9 zh:1_9 zt:1_9 cs:1_9_6 da:1_9 nl:1_8 eo:1_5 et:1_9 fi:1_9 fr:1_9 gl:1_9 de:1_3 el:1_9 he:1_5 hi:1_1 hu:1_9 id:1_9 ga:1_1 it:1_0 ja:1_1 ko:1_1 ky:1_4 lv:1_9 lt:1_9 ms:1_9 nb:1_9 fa:1_5 pl:1_9 pt:1_9 pb:1_9 ro:1_9 ru:1_9 sk:1_9 sl:1_9 es:1_0 sw:1_11 sv:1_5 tl:1_9 th:1_9 tr:1_5 uk:1_4 ur:1_9 vi:1_9
