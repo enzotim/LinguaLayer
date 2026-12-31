@@ -11,6 +11,9 @@ using A=System.Windows.Automation.AutomationElement;
 using T=System.Windows.Automation.ControlType;
 using C=System.Windows.Automation.Condition;
 
+[assembly: System.Reflection.AssemblyTitle("LinguaLayer")]
+[assembly: System.Reflection.AssemblyVersion("0.4.1.0")]
+[assembly: System.Reflection.AssemblyProduct("LinguaLayer")]
 partial class Layer:Form {
  [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr v);
  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
@@ -71,9 +74,9 @@ partial class Layer:Form {
   menu.Items.Add("Example",null,(s,e)=>Demo());
   menu.Items.Add("Open folder",null,(s,e)=>Process.Start("explorer.exe","\""+dir+"\""));
   menu.Items.Add("Exit",null,(s,e)=>Application.Exit());
-  tray=new NotifyIcon{Icon=SystemIcons.Information,Text=Caption(),ContextMenuStrip=menu,Visible=true};
+  tray=new NotifyIcon{Icon=Icon.ExtractAssociatedIcon(exe)??SystemIcons.Information,Text=Caption(),ContextMenuStrip=menu,Visible=true};
   RefreshMenu();
-  if(englishPicker || !File.Exists(Pref) || (words.Count+systemWords.Count==0 && !Offline.Installed))BeginInvoke((Action)Choose);
+  if(Environment.CommandLine.EndsWith("--choose") || englishPicker || !File.Exists(Pref) || (words.Count+systemWords.Count==0 && !Offline.Installed))BeginInvoke((Action)Choose);
   tray.DoubleClick+=(s,e)=>Toggle();
   Application.ApplicationExit+=(s,e)=>tray.Dispose();
   var timer=new System.Windows.Forms.Timer{Interval=85};timer.Tick+=(s,e)=>Tick();timer.Start();
@@ -128,7 +131,7 @@ partial class Layer:Form {
   return result;
  }
  void Tick(){
-  if(File.Exists(signal)){try{File.Delete(signal);if(paused)Toggle();tray.ShowBalloonTip(1800,"Lingua Layer 0.4","Right-click the tray icon to choose your language.",ToolTipIcon.Info);}catch{}}
+  if(File.Exists(signal)){try{File.Delete(signal);if(paused)Toggle();tray.ShowBalloonTip(1800,"Lingua Layer 0.4.1","Right-click the tray icon to choose your language.",ToolTipIcon.Info);}catch{}}
   if(paused||dialog)return;
   IntPtr h=GetForegroundWindow();Rect r;
   if(h==IntPtr.Zero||!GetWindowRect(h,out r)){Hide();return;}

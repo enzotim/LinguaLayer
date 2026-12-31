@@ -93,7 +93,7 @@ partial class Layer {
  ToolStripMenuItem machine;
  ContextMenuStrip menu;
  bool dialog;
- string Caption(){return "LinguaLayer 0.4 · EN → "+locale+(paused?" · Paused":"");}
+ string Caption(){return "LinguaLayer 0.4.1 · EN → "+locale+(paused?" · Paused":"");}
  void RefreshMenu(){
   tray.Text=Caption();
   menu.Items[0].Text=paused?Ui("恢复标注","Resume","再開","다시 시작"):Ui("暂停标注","Pause","一時停止","일시 중지");
@@ -122,11 +122,14 @@ partial class Layer {
     var search=new TextBox{Bounds=new Rectangle(20,42,640,30)};
     var list=new ListBox{Bounds=new Rectangle(20,80,640,248),IntegralHeight=false,HorizontalScrollbar=true};
     var status=new Label{Bounds=new Rectangle(20,340,640,66)};
+    string python=Path.Combine(dir,@"runtime\Scripts\python.exe");
+    bool bundled=File.Exists(Path.Combine(dir,@"runtime\Scripts\python314._pth"));
     var cmd=new TextBox{Bounds=new Rectangle(20,407,640,30),ReadOnly=true};
     var os=new Button{Text=Ui("Windows 语言设置","Windows languages","Windows の言語","Windows 언어"),Bounds=new Rectangle(20,458,200,40)};
     var install=new Button{Text=Ui("安装离线模型","Install model","モデルを導入","모델 설치"),Bounds=new Rectangle(228,458,200,40)};
     var ok=new Button{Text=Ui("应用","Apply","適用","적용"),Bounds=new Rectangle(460,458,200,40)};
     var hint=new Label{Text=Ui("可选模型安装命令需在程序目录运行。可用性以本机检测结果为准。","Run optional install command in the app folder. Model compatibility varies.","アプリのフォルダーでインストールコマンドを実行してください。","앱 폴더에서 설치 명령을 실행하세요."),Bounds=new Rectangle(20,508,645,30)};
+    if(bundled)hint.Text=Ui("点击安装离线模型，下载完成后点击应用。","Select Install model for sentence translation, then Apply.","モデルを導入したら、適用を押してください。","설치 후 적용을 누르세요.");
     form.Controls.AddRange(new Control[]{heading,search,list,status,cmd,os,install,ok,hint});
     var all=new List<string>(Cultures.Keys);
     all.Sort((x,y)=>string.Compare(Title(x),Title(y),StringComparison.CurrentCultureIgnoreCase));
@@ -144,7 +147,7 @@ partial class Layer {
      ok.Enabled=d.Count+sys.Count>0||model;
      if(ok.Enabled&&sys.Count==0&&!model)status.Text+=Environment.NewLine+Ui("仅词典提示，安装模型后可翻译句子。","Dictionary hints only. Sentences require a compatible model.","辞書のみ。文章にはモデルが必要です。","사전만 지원됩니다. 문장 번역에는 모델이 필요합니다.");
      if(!ok.Enabled)status.Text+=Environment.NewLine+Ui("需要 Windows 语言资源、词典或兼容模型才能启用。","Add Windows resources, a dictionary or a compatible model to enable.","言語リソース、辞書またはモデルが必要です。","언어 리소스, 사전 또는 모델이 필요합니다.");
-     cmd.Text=code!=""&&!model?"py -3.14 setup_offline.py "+code:"words."+t+".txt";
+     cmd.Text=code!=""&&!model?(bundled?@".\runtime\Scripts\python.exe -I -B setup_offline.py ":"py -3.14 setup_offline.py ")+code:"words."+t+".txt";
      install.Enabled=code!=""&&!model;
     };
     Action filter=()=>{
@@ -164,18 +167,21 @@ partial class Layer {
      if(list.SelectedIndex<0)return;
      string code=Model(keys[list.SelectedIndex]);
      if(code=="")return;
-     if(MessageBox.Show(form,"Download the "+code+" model from Argos and install Python dependencies from PyPI? Requires 64-bit Python 3.14. Files stay in this application folder.","LinguaLayer",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
+     string question=Ui("下载此语言的翻译模型？首次还会从 PyPI 下载翻译组件。完成后请点击应用。","Download this model from Argos? The first install also downloads translation components from PyPI. Click Apply afterwards.","翻訳モデルをダウンロードしますか？初回は PyPI からもダウンロードします。","번역 모델을 다운로드할까요? 처음에는 PyPI에서도 다운로드합니다.");
+     if(MessageBox.Show(form,question+(bundled?"":" Requires Python 3.14 x64."),"LinguaLayer · "+code,MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
      try{
-      var proc=Process.Start(new ProcessStartInfo("py.exe","-3.14 setup_offline.py "+code){WorkingDirectory=dir,UseShellExecute=false});
+      var proc=Process.Start(new ProcessStartInfo(bundled?python:"py.exe",(bundled?"-I -B ":"-3.14 ")+"setup_offline.py "+code){WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=true});
+      install.Text=Ui("正在下载…","Downloading…","ダウンロード中…","다운로드 중…");
       install.Enabled=false;ok.Enabled=false;list.Enabled=false;search.Enabled=false;
       var poll=new System.Windows.Forms.Timer{Interval=400};
       poll.Tick+=(a,b)=>{
        if(!proc.HasExited)return;
        poll.Stop();poll.Dispose();int exit=proc.ExitCode;proc.Dispose();
        if(form.IsDisposed)return;
+       install.Text=Ui("安装离线模型","Install model","モデルを導入","모델 설치");
        list.Enabled=true;search.Enabled=true;
        int pos=list.SelectedIndex;list.SelectedIndex=-1;list.SelectedIndex=pos;
-       if(exit!=0)MessageBox.Show(form,"Installation failed. Run the displayed command in the application folder for details.");
+       if(exit!=0)MessageBox.Show(form,"Installation failed. Check your connection and disk space, then retry.");
       };
       poll.Start();
      }catch(Exception ex){MessageBox.Show(form,ex.Message+"\n"+cmd.Text);}

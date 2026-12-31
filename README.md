@@ -1,4 +1,10 @@
-# LinguaLayer 0.4 · Learn English while using Windows
+# LinguaLayer 0.4.1 · Learn English while using Windows
+
+**[Download the Windows 11 x64 installer](https://github.com/enzotim/LinguaLayer/releases/download/v0.4.1/LinguaLayer-0.4.1-Setup-x64.exe)** · [Release notes and SHA-256](https://github.com/enzotim/LinguaLayer/releases/tag/v0.4.1)
+
+**[直接下载 Windows 安装包](https://github.com/enzotim/LinguaLayer/releases/download/v0.4.1/LinguaLayer-0.4.1-Setup-x64.exe)** · 无需编译，也无需另装 Python。安装包未签名，Windows 可能显示未知发布者。
+
+Run the installer and choose your hint language. The installer is unsigned. Compare the SHA-256 with the release notes before use. Exit any running copy via its tray menu before installing or upgrading. Dictionary mode works offline immediately. Click **Install model** for sentence translation. The first model installation needs internet access for translation libraries from PyPI and the selected model from Argos. No system Python is required. Uninstall through Windows Settings → Apps. User preferences, additional language downloads and dictionaries may remain on disk.
 
 Leave the English interface in place. See a hint in your language beside a button or a line of web text. Press **Ctrl + Alt + Shift + L** to hide hints and try the task unaided.
 
@@ -8,7 +14,7 @@ Leave the English interface in place. See a hint in your language beside a butto
 | Display | ディスプレイ | 디스플레이 | Pantalla | العرض |
 | Search | 検索 | 검색 | Buscar | بحث |
 
-## Try it on Windows 11 x64
+## Build from source (optional)
 
 1. [Download the source ZIP](https://github.com/enzotim/LinguaLayer/archive/refs/heads/main.zip) and extract all files to a writable folder. For upgrades, exit the old tray app and use a **fresh folder**. Start.cmd compiles only when the executable is missing.
 2. Double-click **Start.cmd**. The first run builds with the Windows .NET Framework 4.x C# compiler. Dictionary mode needs no Python or administrator rights.
@@ -29,7 +35,7 @@ If Apply is disabled, add a dictionary, use **Windows languages** to check for [
 
 ## Optional sentence translation
 
-Install Python 3.14 x64 with the Windows py launcher. Choose **Install model** and confirm the download. When complete, choose Apply. You can also install from PowerShell in the app folder and restart the app. Example for three languages:
+Only source builds require Python 3.14 x64 with the Windows py launcher. Installer users can skip this requirement. Choose **Install model** and confirm the download. When complete, choose Apply. You can also install from PowerShell in the app folder and restart the app. Example for three languages:
 
 ~~~powershell
 py -3.14 setup_offline.py ja ko es
@@ -66,10 +72,12 @@ Chrome was tested on a local English page. Edge, Firefox and Brave share the bro
 
 ## 中文使用说明
 
-英文原文始终保留。完整解压后双击 **Start.cmd**，首次启动选择提示语言，以后右击托盘图标 → **Language / 提示语言** 即可切换。浅绿来自词典或 Windows 设置资源，浅蓝来自离线模型。想翻译新句子，可安装 64 位 Python 3.14 后在选择器里点「安装离线模型」。安装需要联网，日常翻译在本机进行。按 **Ctrl + Alt + Shift + L** 可暂停或恢复提示。
+英文原文始终保留。安装包用户直接安装。源码用户完整解压后双击 **Start.cmd**，首次启动选择提示语言，以后右击托盘图标 → **Language / 提示语言** 即可切换。浅绿来自词典或 Windows 设置资源，浅蓝来自离线模型。想翻译新句子，在选择器里点「安装离线模型」。安装需要联网，日常翻译在本机进行。按 **Ctrl + Alt + Shift + L** 可暂停或恢复提示。
 
 地区列表不等于完整的翻译覆盖。未安装对应资源时可自行添加词典。欢迎母语使用者补充词条，并反馈关闭标注后能否独立完成相同操作。
 
-## Credits
+## Packaging and credits
 
 Source code is under the [MIT License](LICENSE). Windows language resources are read locally. Optional [CTranslate2](https://github.com/OpenNMT/CTranslate2), [SentencePiece](https://github.com/google/sentencepiece) and [Argos packages](https://github.com/argosopentech/argospm-index) retain their own licenses. See each downloaded model’s README and metadata for attribution. The original English–Chinese OPUS-MT model by Jörg Tiedemann and Santhosh Thottingal (2020), *OPUS-MT — Building open translation services for the World*, is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The Windows installer bundles the official CPython 3.14.6 x64 embeddable distribution with its license (runtime/Scripts/LICENSE.txt) and a configured module search path. The installer uses Inno Setup by Jordan Russell and Martijn Laan. To build it from source use package.ps1 with Inno Setup 6 installed. Downloaded library and model files retain their respective licenses.

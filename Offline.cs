@@ -54,7 +54,7 @@ static class Offline {
     }
     if(worker==null||worker.HasExited){
      workerLang=code;
-     var psi=new ProcessStartInfo(python,"-I -u \""+Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"translate.py")+"\" "+code){
+     var psi=new ProcessStartInfo(python,"-I -B -u \""+Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"translate.py")+"\" "+code){
       CreateNoWindow=true,UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true};
      worker=Process.Start(psi);
     }

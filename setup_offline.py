@@ -37,10 +37,32 @@ if sys.platform != "win32" or sys.version_info[:2] != (3, 14) or sys.maxsize < 2
     sys.exit("Run with 64-bit CPython 3.14 on Windows.")
 root = Path(__file__).resolve().parent
 python = root/"runtime/Scripts/python.exe"
-if not python.exists():
-    subprocess.run([sys.executable, "-m", "venv", str(root/"runtime")], check=True)
-subprocess.run([str(python), "-m", "pip", "install", "--only-binary=:all:",
-                "ctranslate2==4.9.5", "sentencepiece==0.2.3", "numpy==2.6.0", "pyyaml==6.0.5"], check=True)
+if (python.parent/"python314._pth").is_file():
+    # The installer embeds Python only. Fetch pinned binary packages on first use.
+    deps = python.parent/"Lib/site-packages"
+    if not deps.exists():
+        with tempfile.TemporaryDirectory(dir=python.parent) as tmp:
+            dest=Path(tmp)/"deps"
+            for line in (root/"wheels.txt").read_text("ascii").splitlines():
+                url,expected=line.split()
+                if not url.startswith("https://files.pythonhosted.org/packages/"):
+                    sys.exit("Unexpected package host")
+                print("Downloading",url.rsplit("/",1)[-1],flush=True)
+                archive=Path(tmp)/"wheel.zip"
+                subprocess.run([str(Path(os.environ["SystemRoot"])/"System32/curl.exe"),
+                                "-fsSL","--retry","2","--max-time","240",url,"-o",str(archive)],check=True)
+                with archive.open("rb") as f:
+                    if hashlib.file_digest(f,"sha256").hexdigest()!=expected:
+                        sys.exit("Package checksum mismatch")
+                with zipfile.ZipFile(archive) as z:
+                    z.extractall(dest)
+            deps.parent.mkdir(exist_ok=True)
+            dest.rename(deps)
+else:
+    if not python.exists():
+        subprocess.run([sys.executable, "-m", "venv", str(root/"runtime")], check=True)
+    subprocess.run([str(python), "-m", "pip", "install", "--only-binary=:all:",
+                    "ctranslate2==4.9.5", "sentencepiece==0.2.3", "numpy==2.6.0", "pyyaml==6.0.5"], check=True)
 for lang in langs:
     version, folder, sha = PACKS[lang]
     target = root/f"translate-en_{lang}-{version}"
